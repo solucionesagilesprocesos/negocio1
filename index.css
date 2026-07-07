@@ -1,0 +1,137 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import React from 'react';
+import { Package } from '../types';
+import { Check, Info, Lock } from 'lucide-react';
+
+interface ProductCardProps {
+  key?: string | number;
+  packageItem: Package;
+  onAddToCart: (item: Package) => void;
+  onSelectMoreInfo: (item: Package) => void;
+}
+
+export default function ProductCard({
+  packageItem,
+  onAddToCart,
+  onSelectMoreInfo
+}: ProductCardProps) {
+  const { name, price, idealFor, features, state, isPopular, shortDescription } = packageItem;
+  
+  const isAvailable = state === 'available';
+
+  // Card classes based on state and popularity
+  let cardClass = 'bg-white rounded-xl border border-black/10 p-6 flex flex-col justify-between shadow-sm transition-all duration-300 hover:shadow-md relative';
+  
+  if (isPopular) {
+    // Pro card rules: 2px solid #F59E0B (brand orange) border as shown in the mockup
+    cardClass = 'bg-white rounded-xl border-2 border-[#F59E0B] p-6 flex flex-col justify-between shadow-md transition-all duration-300 hover:shadow-lg relative transform lg:-translate-y-2 z-10';
+  } else if (!isAvailable) {
+    // Pronto cards: opacity 0.85
+    cardClass = 'bg-white rounded-xl border border-black/10 p-6 flex flex-col justify-between shadow-sm opacity-85 relative';
+  }
+
+  // Map category to nice sentence case name
+  const categoryNames: Record<string, string> = {
+    report: 'reportes',
+    automation: 'automatización',
+    marketplace: 'web de producto',
+    ai: 'inteligencia artificial',
+    mantenimiento: 'soporte mensual',
+  };
+
+  const categoryName = categoryNames[packageItem.category] || packageItem.category;
+
+  return (
+    <div className={cardClass} id={`package-card-${packageItem.id}`}>
+      
+      {/* Popular badge */}
+      {isPopular && (
+        <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#FFF7E8] text-[#E8720C] px-3 py-1 rounded-full text-xs font-medium border border-[#F59E0B]/30 whitespace-nowrap">
+          Más elegido ⭐
+        </div>
+      )}
+
+      {!isAvailable && (
+        <div className="absolute top-3 right-3 bg-[#FFF7E8] text-[#E8720C] px-2 py-0.5 rounded-full text-[10px] font-medium flex items-center gap-1 border border-[#F59E0B]/30">
+          <span className="w-1.5 h-1.5 bg-[#F59E0B] rounded-full"></span>
+          Pronto
+        </div>
+      )}
+
+      {/* Card Header */}
+      <div>
+        <div className="mb-4">
+          <span className="text-xs font-mono font-medium text-[#1A1A1A]/60 block mb-1">
+            Paquete {categoryName}
+          </span>
+          <h4 className="text-xl font-medium text-[#1A1A1A] tracking-tight">{name}</h4>
+          <p className="text-xs text-[#1A1A1A]/70 font-normal italic mt-1 leading-snug min-h-[32px]">
+            "{idealFor}"
+          </p>
+        </div>
+
+        {/* Pricing display */}
+        <div className="border-b border-black/5 pb-4 mb-4 flex items-baseline gap-1">
+          <span className="text-sm font-medium text-[#1A1A1A]">S/</span>
+          <span className="text-2xl font-medium text-[#1A1A1A] tracking-tight leading-none">
+            {price}
+          </span>
+          {name === 'Asistente IA' && <span className="text-xs text-[#1A1A1A]/50 font-normal ml-1">desde</span>}
+          <span className="text-xs text-[#1A1A1A]/50 font-normal ml-1">
+            {packageItem.category === 'mantenimiento' ? '/ mensual' : '/ pago único'}
+          </span>
+        </div>
+
+        {/* Short description */}
+        <p className="text-xs text-[#1A1A1A]/70 leading-relaxed mb-4 min-h-[48px]">
+          {shortDescription}
+        </p>
+
+        {/* Features list */}
+        <div className="space-y-2 mb-6">
+          <p className="text-[10px] font-medium text-[#1A1A1A]/50 tracking-wider">¿Qué incluye?</p>
+          <ul className="space-y-1.5 text-xs text-[#1A1A1A]/80 leading-normal">
+            {features.map((feature, index) => (
+              <li key={index} className="flex items-start gap-2">
+                <Check className="w-3.5 h-3.5 text-[#0F6E56] shrink-0 mt-0.5" />
+                <span>{feature}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      {/* Button Actions - Sentence Case, weight 500, no uppercase */}
+      <div className="space-y-2 mt-auto pt-4 border-t border-black/5">
+        {isAvailable ? (
+          <>
+            <button
+              onClick={() => onAddToCart(packageItem)}
+              className="w-full py-2 px-4 bg-[#F59E0B] hover:bg-[#E8720C] text-[#1A1A1A] rounded-lg text-sm font-medium transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer"
+            >
+              Agregar al carrito
+            </button>
+            <button
+              onClick={() => onSelectMoreInfo(packageItem)}
+              className="w-full py-1.5 px-4 bg-transparent hover:bg-black/5 text-[#1A1A1A]/70 rounded-lg text-xs font-medium transition-colors duration-200 flex items-center justify-center gap-1 cursor-pointer"
+            >
+              <Info className="w-3.5 h-3.5" /> Ver alcance técnico
+            </button>
+          </>
+        ) : (
+          <button
+            disabled
+            className="w-full py-2 px-4 bg-black/5 text-[#1A1A1A]/40 rounded-lg text-sm font-medium flex items-center justify-center gap-2 cursor-not-allowed"
+          >
+            <Lock className="w-3.5 h-3.5" /> Próximamente disponible
+          </button>
+        )}
+      </div>
+
+    </div>
+  );
+}

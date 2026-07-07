@@ -1,0 +1,1043 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import React, { useState, useEffect } from 'react';
+import Navbar from './components/Navbar';
+import Footer from './components/Footer';
+import InteractiveDashboardDemo from './components/InteractiveDashboardDemo';
+import WhatsAppWidget from './components/WhatsAppWidget';
+import ProductCard from './components/ProductCard';
+import CartDrawer from './components/CartDrawer';
+import CheckoutModal from './components/CheckoutModal';
+import { PACKAGES, TESTIMONIALS } from './data/packages';
+import { Package, CartItem, Order, LeadRequest } from './types';
+import { 
+  Cpu, 
+  Database, 
+  TrendingUp, 
+  ArrowRight, 
+  Check, 
+  HelpCircle, 
+  User, 
+  History, 
+  Layers, 
+  Sparkles,
+  BarChart3,
+  Calendar,
+  Send,
+  MessageCircle,
+  Clock,
+  Briefcase,
+  AlertCircle,
+  X
+} from 'lucide-react';
+
+export default function App() {
+  // Shopping Cart & Checkout States
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  
+  // Historical orders state (persisted locally)
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [isAccountOpen, setIsAccountOpen] = useState(false);
+
+  // Technical Scope Modal states
+  const [scopeModalPkg, setScopeModalPkg] = useState<Package | null>(null);
+
+  // Custom Lead Generator state
+  const [leadName, setLeadName] = useState('');
+  const [leadCompany, setLeadCompany] = useState('');
+  const [leadPhone, setLeadPhone] = useState('');
+  const [leadEmail, setLeadEmail] = useState('');
+  const [leadCategory, setLeadCategory] = useState('report');
+  const [leadCustomText, setLeadCustomText] = useState('');
+  const [leadSuccessMsg, setLeadSuccessMsg] = useState('');
+
+  // Terms and legal state
+  const [isTermsOpen, setIsTermsOpen] = useState(false);
+
+  // Load orders on startup
+  useEffect(() => {
+    try {
+      const savedOrders = localStorage.getItem('dashops_peru_orders');
+      if (savedOrders) {
+        setOrders(JSON.parse(savedOrders));
+      }
+    } catch (e) {
+      console.error("No se pudo cargar el historial de órdenes desde localStorage.", e);
+    }
+  }, []);
+
+  // Handle Cart Operations
+  const handleAddToCart = (pkg: Package) => {
+    setCart(prevCart => {
+      const existingIndex = prevCart.findIndex(item => item.packageItem.id === pkg.id);
+      if (existingIndex > -1) {
+        const updated = [...prevCart];
+        updated[existingIndex].quantity += 1;
+        return updated;
+      }
+      return [...prevCart, { packageItem: pkg, quantity: 1 }];
+    });
+    // Open the cart automatically for good feedback
+    setIsCartOpen(true);
+  };
+
+  const handleUpdateQuantity = (packageId: string, quantity: number) => {
+    setCart(prevCart => 
+      prevCart.map(item => 
+        item.packageItem.id === packageId 
+          ? { ...item, quantity: Math.max(1, quantity) } 
+          : item
+      )
+    );
+  };
+
+  const handleRemoveItem = (packageId: string) => {
+    setCart(prevCart => prevCart.filter(item => item.packageItem.id !== packageId));
+  };
+
+  const handleProceedToCheckout = () => {
+    setIsCartOpen(false);
+    setIsCheckoutOpen(true);
+  };
+
+  const handlePaymentSuccess = (newOrder: Order) => {
+    // Add to state and save to localHistory
+    const updatedOrders = [newOrder, ...orders];
+    setOrders(updatedOrders);
+    try {
+      localStorage.setItem('dashops_peru_orders', JSON.stringify(updatedOrders));
+    } catch (e) {
+      console.error(e);
+    }
+    // Clear cart
+    setCart([]);
+  };
+
+  // Lead Quotation Submission
+  const handleLeadSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!leadName || !leadCompany || !leadPhone) return;
+
+    const message = `Hola negociokit! He configurado una propuesta a medida desde la web:
+- Nombre: ${leadName}
+- Empresa: ${leadCompany}
+- Celular: ${leadPhone}
+- Correo: ${leadEmail}
+- Tipo Servicio: ${leadCategory.toUpperCase()}
+- Detalle: ${leadCustomText || 'Sin comentarios adicionales.'}`;
+
+    const waUrl = `https://wa.me/51968118959?text=${encodeURIComponent(message)}`;
+    
+    setLeadSuccessMsg(`¡Genial! Hemos preparado tu cotización preliminar. Te estamos redirigiendo a WhatsApp para iniciar tu consultoría gratuita.`);
+    
+    setTimeout(() => {
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      setLeadSuccessMsg('');
+    }, 2000);
+  };
+
+  // Utility to scroll directly to sections
+  const handleScrollToSection = (sectionId: string) => {
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-white text-[#1A1A1A] flex flex-col font-sans" id="negociokit-root">
+      
+      {/* Dynamic Navigation Bar (Almost Black #1A1A1A) */}
+      <Navbar 
+        cart={cart}
+        onOpenCart={() => setIsCartOpen(true)}
+        onOpenAccount={() => setIsAccountOpen(true)}
+        onNavigateToSection={handleScrollToSection}
+      />
+
+      {/* Main Container */}
+      <main className="flex-grow">
+        
+        {/* HERO SECTION - Cream background #FFF7E8 */}
+        <section className="bg-[#FFF7E8] pt-28 pb-20 border-b border-black/5" id="hero">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+              
+              {/* Copy column */}
+              <div className="lg:col-span-5 space-y-6 text-center lg:text-left">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#F59E0B]/10 text-[#E8720C] text-xs font-medium rounded-full border border-[#F59E0B]/20">
+                  <Sparkles className="w-3.5 h-3.5" /> Soluciones digitales para tu negocio
+                </span>
+                
+                {/* Official Tagline (Sora/Inter font, Sentence Case, weight 500 max) */}
+                <h1 className="text-4xl sm:text-5xl lg:text-5xl font-medium tracking-tight text-[#1A1A1A] leading-[1.15]">
+                  El kit de herramientas para hacer crecer tu negocio
+                </h1>
+                
+                <p className="text-base text-[#1A1A1A]/70 leading-relaxed max-w-xl mx-auto lg:mx-0">
+                  Reportes, web, apps internas, automatización e IA en un solo lugar. Dejá atrás los procesos manuales y tomá el control operativo de tu negocio hoy.
+                </p>
+
+                {/* Primary actions */}
+                <div className="flex flex-col sm:flex-row items-center gap-4 justify-center lg:justify-start pt-2">
+                  <button
+                    onClick={() => handleScrollToSection('modulos')}
+                    className="w-full sm:w-auto bg-[#F59E0B] hover:bg-[#E8720C] text-[#1A1A1A] px-8 py-3.5 rounded-xl font-medium text-base transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                  >
+                    Ver módulos <ArrowRight className="w-5 h-5 text-[#1A1A1A]" />
+                  </button>
+                  <button
+                    onClick={() => handleScrollToSection('demo')}
+                    className="w-full sm:w-auto border border-black/10 text-[#1A1A1A] px-8 py-3.5 rounded-xl font-medium text-base hover:bg-black/5 transition-colors cursor-pointer"
+                  >
+                    Ver demo
+                  </button>
+                </div>
+
+                {/* Trust KPIs */}
+                <div className="grid grid-cols-3 gap-4 pt-8 border-t border-black/5 text-left max-w-sm mx-auto lg:mx-0">
+                  <div>
+                    <h3 className="text-xl font-medium text-[#1A1A1A] tracking-tight">100%</h3>
+                    <p className="text-[10px] text-[#1A1A1A]/50 font-medium">Soporte local</p>
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-medium text-[#1A1A1A] tracking-tight">+50</h3>
+                    <p className="text-[10px] text-[#1A1A1A]/50 font-medium">Pymes unificadas</p>
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-medium text-[#1A1A1A] tracking-tight">30 días</h3>
+                    <p className="text-[10px] text-[#1A1A1A]/50 font-medium">Soporte técnico</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Solid brand orange illustration box */}
+              <div className="lg:col-span-7 flex items-center justify-center">
+                <div className="w-full max-w-[480px] aspect-[4/3] bg-[#F59E0B] rounded-[24px] flex items-center justify-center p-8 shadow-sm">
+                  <div className="w-11/12 h-3/5 bg-white rounded-[16px] shadow-sm flex flex-col p-4 justify-between relative overflow-hidden">
+                    <div className="flex gap-1.5 items-center">
+                      <div className="w-2.5 h-2.5 rounded-full bg-black/10"></div>
+                      <div className="w-2.5 h-2.5 rounded-full bg-black/10"></div>
+                      <div className="w-2.5 h-2.5 rounded-full bg-black/10"></div>
+                      <span className="text-[10px] font-mono text-black/30 ml-2">negociokit.com</span>
+                    </div>
+                    <div className="flex-1 flex flex-col justify-center space-y-2 pt-2">
+                      <div className="h-2 bg-black/5 rounded w-1/3"></div>
+                      <div className="h-3 bg-[#F59E0B]/20 rounded w-2/3"></div>
+                      <div className="h-2 bg-black/5 rounded w-1/2"></div>
+                    </div>
+                    <div className="flex justify-between items-center pt-2 border-t border-black/5">
+                      <span className="text-[10px] text-black/40 font-medium">Panel de control</span>
+                      <div className="w-12 h-4 bg-[#0F6E56]/15 rounded-full flex items-center justify-center">
+                        <span className="text-[8px] text-[#0F6E56] font-medium">en línea</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        {/* SECCIÓN DE MÓDULOS - Grid of 4 cards (Reportes, Web, Apps, Automatización, plus IA) */}
+        <section className="py-20 bg-white border-b border-black/5" id="modulos">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <div className="text-center max-w-3xl mx-auto mb-16">
+              <span className="text-xs font-mono font-medium text-[#E8720C]">
+                Herramientas del kit
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-medium text-[#1A1A1A] mt-2 tracking-tight">
+                Módulos del kit
+              </h2>
+              <p className="text-sm text-[#1A1A1A]/70 mt-3">
+                Llevate las herramientas optimizadas para escalar tu operación sin pagar de más por licencias complejas.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              
+              {/* Card 1: Reportes y dashboards */}
+              <div className="bg-white p-6 rounded-2xl border border-black/10 flex flex-col justify-between space-y-6 shadow-sm hover:shadow-md transition-shadow">
+                <div className="space-y-4">
+                  <div className="w-10 h-10 rounded-lg bg-[#F59E0B] flex items-center justify-center">
+                    <BarChart3 className="w-5 h-5 text-white" />
+                  </div>
+                  <div>
+                    <h4 className="font-medium text-base text-[#1A1A1A]">Reportes y dashboards</h4>
+                    <p className="text-xs text-[#1A1A1A]/70 mt-2 leading-relaxed">
+                      Unificá tus Excels o sistemas y visualizá tus ventas, stock y finanzas de forma interactiva en tiempo real.
+                    </p>
+                  </div>
+                </div>
+                <button 
+                  onClick={() => handleScrollToSection('precios')}
+                  className="text-xs text-[#E8720C] font-medium flex items-center gap-1 hover:underline cursor-pointer"
+                >
+                  Ver planes <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              {/* Card 2: Web de producto */}
+              <div className="bg-white p-6 rounded-2xl border border-black/10 flex flex-col justify-between space-y-6 shadow-sm hover:shadow-md transition-shadow">
+                <div className="space-y-4">
+                  <div className="w-10 h-10 rounded-lg bg-[#0F6E56] flex items-center justify-center">
+                    <Layers className="w-5 h-5 text-white" />
+                  </div>
+                  <div>
+                    <h4 className="font-medium text-base text-[#1A1A1A]">Web de producto</h4>
+                    <p className="text-xs text-[#1A1A1A]/70 mt-2 leading-relaxed">
+                      Catálogos interactivos y sitios optimizados para capturar leads de compras y registrar pedidos automáticamente.
+                    </p>
+                  </div>
+                </div>
+                <button 
+                  onClick={() => handleScrollToSection('precios')}
+                  className="text-xs text-[#E8720C] font-medium flex items-center gap-1 hover:underline cursor-pointer"
+                >
+                  Ver planes <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              {/* Card 3: Apps internas */}
+              <div className="bg-white p-6 rounded-2xl border border-black/10 flex flex-col justify-between space-y-6 shadow-sm hover:shadow-md transition-shadow">
+                <div className="space-y-4">
+                  <div className="w-10 h-10 rounded-lg bg-[#1A1A1A] flex items-center justify-center">
+                    <Database className="w-5 h-5 text-white" />
+                  </div>
+                  <div>
+                    <h4 className="font-medium text-base text-[#1A1A1A]">Apps internas</h4>
+                    <p className="text-xs text-[#1A1A1A]/70 mt-2 leading-relaxed">
+                      Sistemas a medida para facturación rápida, despachos de almacén, control operativo y gestión para tu equipo técnico.
+                    </p>
+                  </div>
+                </div>
+                <button 
+                  onClick={() => handleScrollToSection('precios')}
+                  className="text-xs text-[#E8720C] font-medium flex items-center gap-1 hover:underline cursor-pointer"
+                >
+                  Ver planes <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              {/* Card 4: Automatización */}
+              <div className="bg-white p-6 rounded-2xl border border-black/10 flex flex-col justify-between space-y-6 shadow-sm hover:shadow-md transition-shadow">
+                <div className="space-y-4">
+                  <div className="w-10 h-10 rounded-lg bg-[#F59E0B] flex items-center justify-center">
+                    <Cpu className="w-5 h-5 text-white" />
+                  </div>
+                  <div>
+                    <h4 className="font-medium text-base text-[#1A1A1A]">Automatización</h4>
+                    <p className="text-xs text-[#1A1A1A]/70 mt-2 leading-relaxed">
+                      Conectá tus aplicaciones habituales para enviar alertas de inventario bajo, facturar automáticamente o notificar por WhatsApp.
+                    </p>
+                  </div>
+                </div>
+                <button 
+                  onClick={() => handleScrollToSection('precios')}
+                  className="text-xs text-[#E8720C] font-medium flex items-center gap-1 hover:underline cursor-pointer"
+                >
+                  Ver planes <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+            </div>
+
+            {/* AI Next Label */}
+            <div className="mt-8 bg-[#FFF7E8] text-[#E8720C] border border-[#F59E0B]/20 p-4 rounded-xl text-center text-xs max-w-xl mx-auto flex items-center justify-center gap-2">
+              <Sparkles className="w-4 h-4 text-[#F59E0B]" />
+              <span><strong>Inteligencia artificial próximamente:</strong> estamos diseñando asistentes de lenguaje natural para consultar métricas de tu empresa directo por voz o chat.</span>
+            </div>
+
+          </div>
+        </section>
+
+        {/* INTERACTIVE DEMO VIEW SECTION */}
+        <section className="py-20 bg-[#FFF7E8]/30 border-b border-black/5" id="demo">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-2xl mx-auto mb-10">
+              <span className="text-xs font-mono font-medium text-[#E8720C]">
+                Demo interactiva
+              </span>
+              <h2 className="text-3xl font-medium text-[#1A1A1A] mt-2 tracking-tight">
+                Probá el funcionamiento técnico del kit
+              </h2>
+              <p className="text-sm text-[#1A1A1A]/70 mt-2">
+                Interactuá con este panel simulado para explorar cómo filtramos y procesamos reportes operativos de ventas y stock en tiempo real.
+              </p>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-black/10 p-2 shadow-sm">
+              <InteractiveDashboardDemo />
+            </div>
+          </div>
+        </section>
+
+        {/* PRICING PLANS SECTION */}
+        <section className="py-20 bg-white border-b border-black/5" id="precios">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <div className="text-center max-w-2xl mx-auto mb-16">
+              <span className="text-xs font-mono font-medium text-[#E8720C]">
+                Planes y precios
+              </span>
+              <h2 className="text-3xl font-medium text-[#1A1A1A] mt-2 tracking-tight">
+                Elegí tus herramientas y pagá solo una vez
+              </h2>
+              <p className="text-sm text-[#1A1A1A]/70 mt-3">
+                Sin alquileres mensuales abusivos. Comprás la licencia técnica, la configuramos para tu negocio en Perú y te damos soporte completo.
+              </p>
+            </div>
+
+            {/* Grid of cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-stretch pt-4">
+              {PACKAGES.map((pkg) => (
+                <ProductCard
+                  key={pkg.id}
+                  packageItem={pkg}
+                  onAddToCart={handleAddToCart}
+                  onSelectMoreInfo={(p) => setScopeModalPkg(p)}
+                />
+              ))}
+            </div>
+
+            <div className="text-center mt-10 text-xs text-[#1A1A1A]/60 max-w-md mx-auto bg-[#FFF7E8] p-4 rounded-xl border border-[#F59E0B]/20">
+              💡 <strong>¿Necesitás una solución corporativa a medida?</strong> Contanos tu proyecto en el cotizador de abajo y prepararemos una cotización personalizada en minutos.
+            </div>
+
+          </div>
+        </section>
+
+        {/* CUSTOM QUOTE GENERATOR SECTION */}
+        <section className="py-20 bg-[#FFF7E8]/20 border-b border-black/5" id="recursos">
+          <div className="max-w-3xl mx-auto px-4 sm:px-6">
+            
+            <div className="bg-white rounded-2xl border border-black/10 p-6 md:p-8 shadow-sm">
+              <div className="text-center max-w-2xl mx-auto mb-8">
+                <span className="text-xs font-mono font-medium text-[#E8720C]">
+                  Cotizador virtual
+                </span>
+                <h3 className="text-2xl font-medium text-[#1A1A1A] mt-2 tracking-tight">
+                  Armá tu proyecto a medida en un minuto
+                </h3>
+                <p className="text-sm text-[#1A1A1A]/70 mt-2">
+                  Elegí las herramientas que requiere tu negocio. Te redirigiremos automáticamente a WhatsApp para iniciar tu consultoría gratuita.
+                </p>
+              </div>
+
+              {leadSuccessMsg && (
+                <div className="bg-emerald-50 border-l-4 border-[#0F6E56] text-[#0F6E56] p-4 rounded-r-lg text-xs font-medium mb-6 flex items-center gap-2 animate-pulse">
+                  <Check className="w-5 h-5 shrink-0" />
+                  <span>{leadSuccessMsg}</span>
+                </div>
+              )}
+
+              <form onSubmit={handleLeadSubmit} className="space-y-6" id="cotizador">
+                
+                {/* Steps selection */}
+                <div className="space-y-3">
+                  <label className="block text-xs font-medium text-[#1A1A1A] uppercase tracking-wider">
+                    ¿Qué tipo de solución requiere tu negocio?
+                  </label>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setLeadCategory('report')}
+                      className={`p-3 rounded-lg border text-xs font-medium transition-colors text-center cursor-pointer ${leadCategory === 'report' ? 'bg-[#F59E0B] border-[#F59E0B] text-[#1A1A1A]' : 'bg-gray-50 hover:bg-black/5 text-[#1A1A1A]/70 border-black/10'}`}
+                    >
+                      Dashboard Excel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLeadCategory('automation')}
+                      className={`p-3 rounded-lg border text-xs font-medium transition-colors text-center cursor-pointer ${leadCategory === 'automation' ? 'bg-[#F59E0B] border-[#F59E0B] text-[#1A1A1A]' : 'bg-gray-50 hover:bg-black/5 text-[#1A1A1A]/70 border-black/10'}`}
+                    >
+                      Automatizaciones
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLeadCategory('web')}
+                      className={`p-3 rounded-lg border text-xs font-medium transition-colors text-center cursor-pointer ${leadCategory === 'web' ? 'bg-[#F59E0B] border-[#F59E0B] text-[#1A1A1A]' : 'bg-gray-50 hover:bg-black/5 text-[#1A1A1A]/70 border-black/10'}`}
+                    >
+                      Web de producto
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLeadCategory('chatbot')}
+                      className={`p-3 rounded-lg border text-xs font-medium transition-colors text-center cursor-pointer ${leadCategory === 'chatbot' ? 'bg-[#F59E0B] border-[#F59E0B] text-[#1A1A1A]' : 'bg-gray-50 hover:bg-black/5 text-[#1A1A1A]/70 border-black/10'}`}
+                    >
+                      Asistente IA
+                    </button>
+                  </div>
+                </div>
+
+                {/* Form fields */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label htmlFor="lead_name" className="block text-xs font-medium text-[#1A1A1A]/70">Tu nombre completo</label>
+                    <input
+                      type="text"
+                      id="lead_name"
+                      value={leadName}
+                      onChange={(e) => setLeadName(e.target.value)}
+                      placeholder="Ej. Roberto Valdivia"
+                      className="w-full bg-gray-50 border border-black/10 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#F59E0B] focus:bg-white transition-all text-gray-800"
+                      required
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label htmlFor="lead_company" className="block text-xs font-medium text-[#1A1A1A]/70">Razón social o nombre comercial</label>
+                    <input
+                      type="text"
+                      id="lead_company"
+                      value={leadCompany}
+                      onChange={(e) => setLeadCompany(e.target.value)}
+                      placeholder="Ej. Ferretería Valdivia S.A.C."
+                      className="w-full bg-gray-50 border border-black/10 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#F59E0B] focus:bg-white transition-all text-gray-800"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label htmlFor="lead_phone" className="block text-xs font-medium text-[#1A1A1A]/70">Celular de contacto (Perú)</label>
+                    <input
+                      type="tel"
+                      id="lead_phone"
+                      value={leadPhone}
+                      onChange={(e) => setLeadPhone(e.target.value.replace(/\D/g, '').substring(0, 9))}
+                      placeholder="Ej. 949152515"
+                      className="w-full bg-gray-50 border border-black/10 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#F59E0B] focus:bg-white transition-all text-gray-800"
+                      required
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label htmlFor="lead_email" className="block text-xs font-medium text-[#1A1A1A]/70">Correo corporativo (opcional)</label>
+                    <input
+                      type="email"
+                      id="lead_email"
+                      value={leadEmail}
+                      onChange={(e) => setLeadEmail(e.target.value)}
+                      placeholder="ejemplo@empresa.com"
+                      className="w-full bg-gray-50 border border-black/10 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#F59E0B] focus:bg-white transition-all text-gray-800"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label htmlFor="lead_custom" className="block text-xs font-medium text-[#1A1A1A]/70">Describe tu requerimiento operativo</label>
+                  <textarea
+                    id="lead_custom"
+                    rows={3}
+                    value={leadCustomText}
+                    onChange={(e) => setLeadCustomText(e.target.value)}
+                    placeholder="Ej. Deseo unificar tres reportes Excel de ventas mensuales de mis sedes en San Miguel y Miraflores, además de programar alertas automáticas de stock mínimo..."
+                    className="w-full bg-gray-50 border border-black/10 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#F59E0B] focus:bg-white transition-all text-gray-800"
+                  ></textarea>
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full py-2.5 bg-[#F59E0B] hover:bg-[#E8720C] text-[#1A1A1A] text-sm font-medium rounded-lg transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                  id="lead-submit-button"
+                >
+                  <Send className="w-4 h-4 text-[#1A1A1A]" /> Enviar mi requerimiento a soporte técnico
+                </button>
+
+                <p className="text-center text-[10px] text-gray-400">
+                  🔒 Garantizamos confidencialidad absoluta sobre tus datos comerciales. No compartimos bases de datos.
+                </p>
+
+              </form>
+            </div>
+
+          </div>
+        </section>
+
+        {/* NUESTRO ENFOQUE Y LIDERAZGO (B2B expert background and target audience) */}
+        <section className="py-20 bg-[#FFF7E8]/10 border-b border-black/5" id="nosotros">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+              
+              {/* Left Column: Mission / Target Audience */}
+              <div className="lg:col-span-6 space-y-6">
+                <span className="text-xs font-mono font-medium text-[#E8720C] uppercase tracking-wider">
+                  Nuestra misión
+                </span>
+                <h3 className="text-3xl sm:text-4xl font-medium text-[#1A1A1A] tracking-tight">
+                  Diseñado para potenciar tu trabajo diario
+                </h3>
+                <p className="text-sm text-[#1A1A1A]/70 leading-relaxed">
+                  En <strong>negociokit</strong>, no creamos software genérico que nadie entiende. Nos enfocamos directamente en dar soluciones de alta utilidad a:
+                </p>
+                <div className="space-y-4 pt-2">
+                  <div className="flex gap-3 items-start">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F59E0B]/20 text-[#E8720C] text-xs font-semibold">✓</span>
+                    <div>
+                      <h4 className="text-sm font-medium text-[#1A1A1A]">Pymes y Negocios locales</h4>
+                      <p className="text-xs text-[#1A1A1A]/65 mt-0.5">Automatizando flujos de despacho, alertas de stock mínimo y control de ventas.</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-3 items-start">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F59E0B]/20 text-[#E8720C] text-xs font-semibold">✓</span>
+                    <div>
+                      <h4 className="text-sm font-medium text-[#1A1A1A]">Emprendimientos en crecimiento</h4>
+                      <p className="text-xs text-[#1A1A1A]/65 mt-0.5">Integrando bases de datos dispersas para dirigir tu negocio con un único panel visual.</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-3 items-start">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F59E0B]/20 text-[#E8720C] text-xs font-semibold">✓</span>
+                    <div>
+                      <h4 className="text-sm font-medium text-[#1A1A1A]">Analistas y Profesionales operativos</h4>
+                      <p className="text-xs text-[#1A1A1A]/65 mt-0.5">Ofrecemos una ayuda técnica adicional para facilitar tu trabajo, ahorrarte horas de copiado manual y hacer lucir tus reportes.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Column: Leadership / Sectors expertise / Reebok reference */}
+              <div className="lg:col-span-6 bg-white p-8 rounded-2xl border border-black/10 shadow-xs space-y-6">
+                <div className="space-y-2">
+                  <span className="text-[10px] font-mono font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full uppercase tracking-wider">
+                    Liderazgo Técnico
+                  </span>
+                  <h4 className="text-xl font-medium text-[#1A1A1A] tracking-tight">Director de Soluciones Experto</h4>
+                </div>
+                
+                <p className="text-xs text-[#1A1A1A]/75 leading-relaxed">
+                  Nuestro equipo está liderado por un <strong>Director de Soluciones</strong> con amplia experiencia consultiva en múltiples sectores productivos del país y un profundo conocimiento transaccional de sistemas empresariales.
+                </p>
+
+                <div className="p-4 bg-[#FFF7E8]/50 rounded-xl border border-[#F59E0B]/20">
+                  <p className="text-xs text-[#E8720C] font-medium uppercase tracking-wider mb-1">Caso de Éxito de Referencia:</p>
+                  <p className="text-[11px] text-[#1A1A1A]/80 leading-relaxed">
+                    Diseño, estructuración y optimización de reportes operativos transaccionales para la operación del <strong>Centro de Distribución de Reebok</strong>, consolidando flujos logísticos complejos de alta carga en tiempo récord.
+                  </p>
+                </div>
+
+                <div className="text-[11px] text-[#1A1A1A]/50 flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping"></span>
+                  <span>Soluciones de nivel corporativo adaptadas a presupuestos pyme.</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        {/* CÓMO FUNCIONA - 3 steps with black circles and orange numbers connected by dashed lines */}
+        <section className="py-20 bg-white border-b border-black/5" id="cómo-funciona">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <div className="text-center max-w-3xl mx-auto mb-16">
+              <span className="text-xs font-mono font-medium text-[#E8720C]">
+                Paso a paso
+              </span>
+              <h2 className="text-3xl font-medium text-[#1A1A1A] mt-2 tracking-tight">
+                Cómo funciona
+              </h2>
+              <p className="text-sm text-[#1A1A1A]/70 mt-3">
+                Un proceso rápido, simple y cercano para poner en marcha tus herramientas.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-12 relative">
+              
+              {/* Horizontal connecting line on desktop */}
+              <div className="hidden md:block absolute top-[44px] left-[15%] right-[15%] h-0.5 border-t-2 border-dashed border-black/10 z-0" />
+
+              {/* Step 1 */}
+              <div className="text-center space-y-4 relative z-10">
+                <div className="w-12 h-12 rounded-full bg-[#1A1A1A] text-[#F59E0B] font-medium text-lg flex items-center justify-center mx-auto shadow-sm">
+                  1
+                </div>
+                <div>
+                  <h4 className="font-medium text-base text-[#1A1A1A]">Elegis tus modulos</h4>
+                  <p className="text-xs text-[#1A1A1A]/70 mt-2 leading-relaxed max-w-xs mx-auto">
+                    Seleccionás los paquetes que necesita tu negocio desde nuestra web o solicitás una propuesta técnica personalizada.
+                  </p>
+                </div>
+              </div>
+
+              {/* Step 2 */}
+              <div className="text-center space-y-4 relative z-10">
+                <div className="w-12 h-12 rounded-full bg-[#1A1A1A] text-[#F59E0B] font-medium text-lg flex items-center justify-center mx-auto shadow-sm">
+                  2
+                </div>
+                <div>
+                  <h4 className="font-medium text-base text-[#1A1A1A]">Los conectas a tu negocio</h4>
+                  <p className="text-xs text-[#1A1A1A]/70 mt-2 leading-relaxed max-w-xs mx-auto">
+                    Coordinamos una llamada para conectar tus Excels, Google Sheets o bases de datos bajo estrictos protocolos de confidencialidad.
+                  </p>
+                </div>
+              </div>
+
+              {/* Step 3 */}
+              <div className="text-center space-y-4 relative z-10">
+                <div className="w-12 h-12 rounded-full bg-[#1A1A1A] text-[#F59E0B] font-medium text-lg flex items-center justify-center mx-auto shadow-sm">
+                  3
+                </div>
+                <div>
+                  <h4 className="font-medium text-base text-[#1A1A1A]">Automatizas y medis resultados</h4>
+                  <p className="text-xs text-[#1A1A1A]/70 mt-2 leading-relaxed max-w-xs mx-auto">
+                    Empezás a visualizar tus métricas operativas al instante y dejás que el sistema envíe reportes y alertas de stock de manera automática.
+                  </p>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </section>
+
+        {/* TESTIMONIOS - 2 cards with circular colored avatars, name/business and short quote */}
+        <section className="py-20 bg-[#FFF7E8] border-b border-black/5" id="testimonios">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6">
+            
+            <div className="text-center max-w-2xl mx-auto mb-16">
+              <span className="text-xs font-mono font-medium text-[#E8720C]">
+                Casos reales
+              </span>
+              <h2 className="text-3xl font-medium text-[#1A1A1A] mt-2 tracking-tight">
+                Testimonios
+              </h2>
+              <p className="text-sm text-[#1A1A1A]/70 mt-3">
+                Conocé la opinión de otros dueños de negocios en Perú que ya unificaron sus herramientas operativas.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              
+              {/* Left Testimonial */}
+              <div className="bg-white p-6 rounded-2xl border border-black/5 shadow-sm space-y-6 flex flex-col justify-between">
+                <p className="text-xs text-[#1A1A1A]/80 italic leading-relaxed">
+                  "Simplificó todo lo que antes hacía con cinco herramientas."
+                </p>
+                <div className="flex items-center gap-3 pt-2 border-t border-black/5">
+                  <div className="w-10 h-10 rounded-full bg-[#F59E0B] text-[#1A1A1A] font-medium flex items-center justify-center text-sm shrink-0">
+                    C
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-medium text-[#1A1A1A]">Carlos Mendoza</h4>
+                    <p className="text-[10px] text-gray-500">Distribuidora lima norte</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Testimonial */}
+              <div className="bg-white p-6 rounded-2xl border border-black/5 shadow-sm space-y-6 flex flex-col justify-between">
+                <p className="text-xs text-[#1A1A1A]/80 italic leading-relaxed">
+                  "El dashboard me ahorra horas cada semana."
+                </p>
+                <div className="flex items-center gap-3 pt-2 border-t border-black/5">
+                  <div className="w-10 h-10 rounded-full bg-[#0F6E56] text-white font-medium flex items-center justify-center text-sm shrink-0">
+                    L
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-medium text-[#1A1A1A]">Lucía Torres</h4>
+                    <p className="text-[10px] text-gray-500">Flores de mayo</p>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </section>
+
+        {/* CTA FINAL - full width black band with orange action button */}
+        <section className="bg-[#1A1A1A] text-white py-16 px-4 text-center">
+          <div className="max-w-3xl mx-auto space-y-6">
+            <h2 className="text-3xl sm:text-4xl font-medium tracking-tight">
+              Empezá a usar negociokit hoy
+            </h2>
+            <p className="text-sm text-white/70 max-w-lg mx-auto">
+              Sin tarjeta de crédito. Cancelá cuando quieras.
+            </p>
+            <div className="pt-2">
+              <button
+                onClick={() => handleScrollToSection('precios')}
+                className="bg-[#F59E0B] hover:bg-[#E8720C] text-[#1A1A1A] px-8 py-3 rounded-lg font-medium text-sm transition-colors cursor-pointer"
+              >
+                Crear cuenta
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      {/* FOOTER */}
+      <Footer 
+        onNavigateToSection={handleScrollToSection} 
+        onOpenTerms={() => setIsTermsOpen(true)}
+      />
+
+      {/* PERSISTENT FLOATING WHATSAPP SUPPORT WIDGET */}
+      <WhatsAppWidget phoneNumber="51968118959" />
+
+      {/* SHOPPING CART SIDEBAR DRAWER */}
+      <CartDrawer
+        isOpen={isCartOpen}
+        onClose={() => setIsCartOpen(false)}
+        cart={cart}
+        onUpdateQuantity={handleUpdateQuantity}
+        onRemoveItem={handleRemoveItem}
+        onProceedToCheckout={handleProceedToCheckout}
+      />
+
+      {/* SECURE CHECKOUT INTEGRATED PAYMENT GATEWAY MODAL */}
+      <CheckoutModal
+        isOpen={isCheckoutOpen}
+        onClose={() => setIsCheckoutOpen(false)}
+        cart={cart}
+        onPaymentSuccess={handlePaymentSuccess}
+      />
+
+      {/* MI CUENTA / ORDER HISTORY MODAL */}
+      {isAccountOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs font-sans" id="account-history-modal">
+          <div className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-black/5 overflow-hidden animate-scale-up">
+            
+            <div className="bg-[#1A1A1A] text-white p-4 flex items-center justify-between border-b border-white/10">
+              <div className="flex items-center gap-2">
+                <History className="w-5 h-5 text-[#F59E0B]" />
+                <h3 className="text-base font-medium tracking-tight">Historial de órdenes</h3>
+              </div>
+              <button 
+                onClick={() => setIsAccountOpen(false)}
+                className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-6 max-h-[70vh] overflow-y-auto">
+              {orders.length === 0 ? (
+                <div className="text-center py-10 space-y-3">
+                  <div className="w-12 h-12 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 mx-auto border border-black/5">
+                    <Briefcase className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h4 className="font-medium text-gray-800 text-sm">No tenés órdenes activas todavía</h4>
+                    <p className="text-xs text-gray-500 max-w-xs mx-auto mt-1">
+                      Una vez que adquieras o se procese el pago de un paquete, verás el estado de avance del proyecto aquí en tiempo real.
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <p className="text-xs text-gray-400">
+                    Mostrando tus proyectos activos contratados con <strong>negociokit</strong>. Usa el botón para contactar al desarrollador directo asignado.
+                  </p>
+                  {orders.map((order) => (
+                    <div 
+                      key={order.id} 
+                      className="border border-black/5 rounded-xl p-4 bg-gray-50 space-y-3 shadow-2xs"
+                    >
+                      <div className="flex justify-between items-start text-xs flex-wrap gap-2">
+                        <div>
+                          <p className="font-medium text-[#1A1A1A]">Id orden: {order.id}</p>
+                          <p className="text-[10px] text-gray-400">Comprado el {order.date}</p>
+                        </div>
+                        <span className="inline-flex items-center gap-1 text-[9px] font-medium bg-[#FFF7E8] text-[#E8720C] border border-[#F59E0B]/30 px-2 py-0.5 rounded-full animate-pulse">
+                          ● En desarrollo (soporte agendado)
+                        </span>
+                      </div>
+
+                      <div className="border-t border-b border-black/5 py-2 space-y-1">
+                        {order.items.map((it, idx) => (
+                          <div key={idx} className="flex justify-between text-xs text-gray-700">
+                            <span>{it.quantity}x {it.packageItem.name}</span>
+                            <span className="font-mono">S/ {(it.packageItem.price * it.quantity).toLocaleString('es-PE')}</span>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="flex justify-between items-center text-xs">
+                        <div>
+                          <p className="text-[10px] text-gray-400">Socio: {order.companyName}</p>
+                          <p className="text-[10px] text-gray-400">Doc: {order.rucOrDni}</p>
+                        </div>
+                        <span className="font-mono font-medium text-[#F59E0B]">Total: S/ {order.total}</span>
+                      </div>
+
+                      <div className="pt-2 border-t border-black/5 flex justify-end">
+                        <a
+                          href={`https://wa.me/51949152515?text=${encodeURIComponent(`Hola negociokit! Quisiera consultar el avance operativo de mi orden ${order.id} a nombre de ${order.companyName}`)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[10px] font-medium flex items-center gap-1.5 transition-colors"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5" /> Consultar avance por WhatsApp
+                        </a>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="bg-gray-50 p-4 border-t border-black/5 flex justify-end">
+              <button
+                onClick={() => setIsAccountOpen(false)}
+                className="px-4 py-2 bg-[#1A1A1A] hover:bg-black/80 text-white text-xs font-medium rounded-lg transition-colors cursor-pointer"
+              >
+                Cerrar historial
+              </button>
+            </div>
+
+          </div>
+        </div>
+      )}
+
+      {/* TECHNICAL SCOPE / MORE INFO MODAL */}
+      {scopeModalPkg && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs font-sans" id="technical-scope-modal">
+          <div className="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-black/5 overflow-hidden animate-scale-up">
+            
+            <div className="bg-[#1A1A1A] text-white p-4 flex items-center justify-between border-b border-white/10">
+              <h3 className="text-base font-medium tracking-tight">Alcance técnico: {scopeModalPkg.name}</h3>
+              <button 
+                onClick={() => setScopeModalPkg(null)}
+                className="p-1.5 rounded-lg hover:bg-white/10 text-white/80 hover:text-white cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-4">
+              <div>
+                <p className="text-xs text-gray-500 italic">"Dirigido a: {scopeModalPkg.idealFor}"</p>
+                <p className="text-xs text-gray-700 mt-2 leading-relaxed">
+                  Todos los entregables de negociokit respetan estrictamente estándares de calidad, confidencialidad, rapidez de carga e interfaces amigables para el usuario final.
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                <h5 className="text-[10px] font-medium text-gray-400 uppercase tracking-widest border-b border-black/5 pb-1">
+                  Garantías y entregables de este plan:
+                </h5>
+                <ul className="space-y-2 text-xs text-gray-600 leading-normal">
+                  <li className="flex items-start gap-2">
+                    <span className="text-[#0F6E56] font-medium">✔</span>
+                    <span><strong>Acceso seguro ssl:</strong> conexión cifrada de extremo a extremo para evitar fuga de información.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-[#0F6E56] font-medium">✔</span>
+                    <span><strong>Responsivo / mobile:</strong> el panel se ve perfecto en computadoras, laptops, tablets y celulares.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-[#0F6E56] font-medium">✔</span>
+                    <span><strong>Garantía técnica:</strong> soporte prioritario por 30 días calendario tras el despliegue final.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-[#0F6E56] font-medium">✔</span>
+                    <span><strong>Capacitación en vivo:</strong> videollamada explicativa de 30 minutos donde resolvemos todas tus dudas operativas.</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="bg-[#FFF7E8] border border-[#F59E0B]/20 rounded-lg p-3 text-[10px] text-[#1A1A1A] flex gap-2">
+                <AlertCircle className="w-4 h-4 text-[#F59E0B] shrink-0 mt-0.5" />
+                <span>
+                  <strong>Nota sobre bases de datos:</strong> nos conectamos de forma segura mediante apis públicas o compartición protegida de hojas de cálculo. Nunca guardamos contraseñas bancarias o credenciales críticas de tu sistema.
+                </span>
+              </div>
+            </div>
+
+            <div className="bg-gray-50 p-4 border-t border-black/5 flex items-center justify-between">
+              <span className="text-xs font-mono font-medium text-[#E8720C]">Precio: S/ {scopeModalPkg.price}</span>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setScopeModalPkg(null)}
+                  className="px-4 py-2 bg-transparent hover:bg-gray-100 text-gray-500 text-xs font-medium rounded-lg transition-colors"
+                >
+                  Cerrar
+                </button>
+                <button
+                  onClick={() => {
+                    handleAddToCart(scopeModalPkg);
+                    setScopeModalPkg(null);
+                  }}
+                  className="px-4 py-2 bg-[#F59E0B] hover:bg-[#E8720C] text-[#1A1A1A] text-xs font-medium rounded-lg transition-colors cursor-pointer"
+                >
+                  Contratar plan
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      )}
+
+      {/* TERMS OF SERVICE & LEGAL MODAL */}
+      {isTermsOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs font-sans" id="terms-modal">
+          <div className="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-black/5 overflow-hidden animate-scale-up">
+            
+            <div className="bg-[#1A1A1A] text-white p-4 flex items-center justify-between border-b border-white/10">
+              <h3 className="text-base font-medium tracking-tight">Términos, privacidad y reclamaciones</h3>
+              <button 
+                onClick={() => setIsTermsOpen(false)}
+                className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-4 max-h-[60vh] overflow-y-auto text-xs text-gray-600 leading-relaxed">
+              <div>
+                <h4 className="font-medium text-[#1A1A1A] mb-1">1. Confidencialidad de datos b2b</h4>
+                <p>
+                  En negociokit garantizamos que toda la información comercial, excels compartidos, registros de stock o flujos operativos de nuestros clientes serán tratados bajo estricta confidencialidad. Firmamos acuerdos de no divulgación (nda) si tu empresa lo requiere.
+                </p>
+              </div>
+
+              <div>
+                <h4 className="font-medium text-[#1A1A1A] mb-1">2. Alcance del soporte técnico</h4>
+                <p>
+                  Cada paquete adquirido incluye un soporte inicial estándar de 30 días calendario tras la entrega operativa de las herramientas digitales. El soporte cubre errores del sistema, fallas de sincronización o pequeños ajustes de etiquetas. No cubre rediseños completos de flujos.
+                </p>
+              </div>
+
+              <div>
+                <h4 className="font-medium text-[#1A1A1A] mb-1">3. Políticas de facturación electrónica</h4>
+                <p>
+                  Toda compra realizada en este portal genera de forma automática un comprobante electrónico (boleta de venta o factura electrónica) emitido ante la sunat por nuestra razón social oficial. Se requiere un ruc o dni válido de Perú para completar la transacción.
+                </p>
+              </div>
+
+              <div>
+                <h4 className="font-medium text-[#1A1A1A] mb-1">4. Libro de reclamaciones virtual</h4>
+                <p>
+                  Conforme al Código de Protección y Defensa del Consumidor de Perú (indecopi), ponemos a su disposición nuestro libro de reclamaciones virtual. Para reportar un reclamo formal, escriba a <strong className="text-brand-primary">contacto@negociokit.com</strong> detallando su número de pedido. Responderemos en un plazo máximo de 15 días hábiles.
+                </p>
+              </div>
+            </div>
+
+            <div className="bg-gray-50 p-4 border-t border-black/5 flex justify-end">
+              <button
+                onClick={() => setIsTermsOpen(false)}
+                className="px-5 py-2 bg-[#F59E0B] hover:bg-[#E8720C] text-[#1A1A1A] text-xs font-medium rounded-lg transition-colors cursor-pointer"
+              >
+                Entendido
+              </button>
+            </div>
+
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
+}

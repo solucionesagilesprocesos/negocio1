@@ -1,0 +1,40 @@
+# NegocioKit
+
+Marketplace de herramientas digitales para vender, medir y automatizar operaciones de negocio.
+
+## Requisitos
+
+- Node.js 20 o superior
+- npm
+
+## Ejecutar localmente
+
+```bash
+npm install
+npm run dev
+```
+
+Luego abre el enlace local que muestra Vite, normalmente:
+
+```txt
+http://localhost:3000
+```
+
+## Validar antes de subir
+
+```bash
+npm run lint
+npm run build
+```
+
+## Deploy en Netlify desde GitHub
+
+Netlify puede detectar la configuración desde `netlify.toml`.
+
+Configuración esperada:
+
+- Build command: `npm run build`
+- Publish directory: `dist`
+- Node version: `20`
+
+No se requiere Gemini API Key.

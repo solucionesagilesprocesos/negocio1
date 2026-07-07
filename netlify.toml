@@ -1,0 +1,57 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+export type PackageState = 'available' | 'soon';
+
+export interface Package {
+  id: string;
+  name: string;
+  price: number;
+  idealFor: string;
+  features: string[];
+  state: PackageState;
+  isPopular?: boolean;
+  category: 'marketplace' | 'report' | 'automation' | 'ai' | 'mantenimiento';
+  shortDescription: string;
+}
+
+export interface CartItem {
+  packageItem: Package;
+  quantity: number;
+}
+
+export interface Order {
+  id: string;
+  items: CartItem[];
+  total: number;
+  customerName: string;
+  companyName: string;
+  rucOrDni: string;
+  phone: string;
+  email: string;
+  date: string;
+  paymentMethod: 'credit_card' | 'yape_plin' | 'pago_efectivo';
+  paymentStatus: 'success' | 'pending';
+  transactionId: string;
+}
+
+export interface Testimonial {
+  id: string;
+  name: string;
+  role: string;
+  company: string;
+  text: string;
+  avatarUrl?: string;
+  impact: string;
+}
+
+export interface LeadRequest {
+  name: string;
+  company: string;
+  email: string;
+  phone: string;
+  customNeed: string;
+  packageInterested?: string;
+}
